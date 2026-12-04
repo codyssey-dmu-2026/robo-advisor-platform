@@ -243,5 +243,6 @@ def evaluated_runs(bt: dict) -> list[tuple[str, dict]]:
 def footer() -> None:
     st.divider()
     st.html(
-        f'<div class="bp-callout" role="note"><b>금융 면책 조항</b> · {escape(DISCLAIMER)}</div>'
+        '<div class="bp-callout" role="note">'
+        f"<b>금융 면책 조항</b> · {escape(DISCLAIMER)}</div>"
     )

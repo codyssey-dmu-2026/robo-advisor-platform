@@ -17,13 +17,13 @@ import streamlit as st
 
 from core.charts import MONO, palette
 
-
 PRETENDARD_CSS = (
     "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/"
     "dist/web/variable/pretendardvariable-dynamic-subset.min.css"
 )
 MONO_CSS = (
-    "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+    "https://fonts.googleapis.com/css2?"
+    "family=JetBrains+Mono:wght@400;500;600&display=swap"
 )
 
 
@@ -152,14 +152,19 @@ def _css(s: Surface) -> str:
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.01em;
 }}
-[data-testid="stMetricDelta"] {{ font-variant-numeric: tabular-nums; font-size: 0.8rem; }}
+[data-testid="stMetricDelta"] {{
+  font-variant-numeric: tabular-nums;
+  font-size: 0.8rem;
+}}
 
 /* ── 탭: Blueprint처럼 밑줄형, 촘촘하게 ─────────────────────────────── */
 [data-testid="stTabs"] [data-testid="stTab"] {{
   font-size: 0.85rem;
   padding: 0 0.25rem;
 }}
-[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] {{ color: {s.accent}; }}
+[data-testid="stTabs"] [data-testid="stTab"][aria-selected="true"] {{
+  color: {s.accent};
+}}
 
 /* ── 익스팬더·표: 평평한 패널 ───────────────────────────────────────── */
 [data-testid="stExpander"] details {{ background: {s.panel}; }}
@@ -228,7 +233,9 @@ def _css(s: Surface) -> str:
 .bp-callout b {{ color: {s.ink}; }}
 
 @media print {{
-  [data-testid="stAppViewContainer"] > [data-testid="stMain"] {{ background-image: none; }}
+  [data-testid="stAppViewContainer"] > [data-testid="stMain"] {{
+    background-image: none;
+  }}
 }}
 </style>
 """
