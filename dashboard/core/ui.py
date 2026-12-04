@@ -1,6 +1,7 @@
-"""화면 공통 부품: 페이지 머리말, 상태 배지, 오류·빈 상태 카드, 숫자 형식, 면책 조항."""
+"""화면 공통 부품: 페이지 머리말, 패널, 상태 배지, 오류·빈 상태 카드, 숫자 형식, 면책 조항."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from html import escape
 from typing import Any
 
@@ -134,23 +135,27 @@ def window_label(perf: dict, window: int) -> str:
 
 
 def page_header(title: str, subtitle: str, *, data_mode: str | None = None) -> None:
-    """경로(브레드크럼) + 제목 + 설명. 오른쪽에는 데이터 출처 배지.
+    """경로(브레드크럼) + 제목 + 설명을 한 줄 띠로. 오른쪽에는 데이터 출처 배지.
 
     경로의 메뉴 그룹 이름은 app.py가 st.session_state["nav_section"]에 넣어 둔다.
+    페이지마다 맨 먼저 호출되므로 여기서 패널 번호(P-01…)를 처음부터 다시 센다.
     """
+    st.session_state["panel_no"] = 0
     section = st.session_state.get("nav_section") or ""
     crumbs = ["ROBO-ADVISOR", *([section] if section else []), title]
     crumb_html = '<span class="bp-sep">/</span>'.join(
         f'<span class="{"bp-here" if i == len(crumbs) - 1 else ""}">{escape(c)}</span>'
         for i, c in enumerate(crumbs)
     )
-    left, right = st.columns([5, 2], vertical_alignment="bottom")
+    left, right = st.columns([5, 2], vertical_alignment="center")
     with left:
         # 제목·설명은 코드에 고정된 문자열이지만 HTML로 넣으므로 이스케이프한다
         st.html(
             f'<div class="bp-header"><div class="bp-crumbs">{crumb_html}</div>'
-            f'<div class="bp-title" role="heading" aria-level="1">{escape(title)}</div>'
-            f'<div class="bp-subtitle">{escape(subtitle)}</div></div>'
+            f'<div class="bp-title-row">'
+            '<span class="bp-title" role="heading" aria-level="1">'
+            f"{escape(title)}</span>"
+            f'<span class="bp-subtitle">{escape(subtitle)}</span></div></div>'
         )
     with right:
         with st.container(horizontal=True, horizontal_alignment="right"):
@@ -171,6 +176,23 @@ def page_header(title: str, subtitle: str, *, data_mode: str | None = None) -> N
                     help="rl-engine의 실제 결과를 evaluation-xai가 분석한 잠정 결과입니다. "
                     "가격·환율·무위험수익률·시장별 시각 등 최종 평가 조건 검증이 남아 있습니다.",
                 )
+
+
+@contextmanager
+def panel(title: str) -> Iterator[None]:
+    """관제실 스타일 패널: 번호(P-01…)와 제목이 있는 머리 막대 + 테두리 상자.
+
+    제목은 st.markdown으로 그려서 화면 텍스트로도 남긴다 (테스트·스크린리더가 읽을 수 있게).
+    """
+    no = st.session_state.get("panel_no", 0) + 1
+    st.session_state["panel_no"] = no
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="bp-panel-head"><span class="bp-panel-id">P-{no:02d}</span>'
+            f"<span>{escape(title)}</span></div>",
+            unsafe_allow_html=True,
+        )
+        yield
 
 
 def load(fn: Callable[..., Any], *args, spinner: str = "불러오는 중…") -> Any | None:

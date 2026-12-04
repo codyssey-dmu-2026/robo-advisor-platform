@@ -9,7 +9,7 @@ import streamlit.components.v1 as components
 from core import api, charts
 from core.api import ApiError
 from core.assets import ASSETS, asset_name
-from core.ui import empty_state, load, page_header, table_view
+from core.ui import empty_state, load, page_header, panel, table_view
 
 GROUP_LABELS = {
     # 합성 데모의 그룹
@@ -164,8 +164,7 @@ elif explanations:
             if len(ranked) > TOP:
                 rest = ranked[TOP:]
                 shown.append((f"나머지 {len(rest)}개", sum(v for _, v in rest)))
-            with st.container(border=True):
-                st.markdown(f"**{asset_name(target)} 비중 결정 요인**")
+            with panel(f"{asset_name(target)} 비중 결정 요인"):
                 caption = "파란 막대는 비중을 올린 요인, 빨간 막대는 내린 요인입니다."
                 if len(ranked) > TOP:
                     share = sum(abs(v) for _, v in ranked[:TOP]) / max(
@@ -210,8 +209,7 @@ elif explanations:
         if plot_key in catalog.get("plots", []):
             args = (run_id, decision_id, target)
             left, right = st.columns(2, gap="medium")
-            with left, st.container(border=True):
-                st.markdown("**Summary Plot** · 피처 그룹별 기여도 크기")
+            with left, panel("Summary Plot · 피처 그룹별 기여도 크기"):
                 try:
                     png = api.explain_plot(*args, "summary", synthetic)
                     st.image(png, width="stretch")
@@ -219,8 +217,7 @@ elif explanations:
                     st.caption(
                         f"그림을 불러오지 못했습니다: {error.hint or error.message}"
                     )
-            with right, st.container(border=True):
-                st.markdown("**Force Plot** · 기준 비중에서 예측 비중으로 밀고 당긴 힘")
+            with right, panel("Force Plot · 기준 비중에서 예측 비중으로 밀고 당긴 힘"):
                 try:
                     html = api.explain_plot(*args, "force", synthetic)
                     components.html(html.decode("utf-8"), height=170, scrolling=True)

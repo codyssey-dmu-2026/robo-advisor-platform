@@ -12,9 +12,11 @@ from core.ui import (
     load,
     num,
     page_header,
+    panel,
     pct,
     perf_entries,
     table_view,
+    window_label,
 )
 
 perf = load(api.performance)
@@ -83,8 +85,7 @@ if perf:
 
 left, right = st.columns([3, 2], gap="medium")
 if perf:
-    with left, st.container(border=True):
-        st.markdown("**누적 수익률 비교 · 4년 연결**")
+    with left, panel("누적 수익률 비교 · 4년 연결"):
         lines = comparison_series(perf, "cumulative_return")
         colors = charts.color_map(list(lines))
         charts.show(charts.line(lines, colors=colors, height=320), key="home_line")
@@ -97,8 +98,7 @@ if perf:
             },
         )
 
-with right, st.container(border=True):
-    st.markdown("**현재 추천 비중 · 자산군**")
+with right, panel("현재 추천 비중 · 자산군"):
     opt = load(api.optimize, tuple(DEFAULT_TICKERS), True, None)
     if opt:
         by_class = defaultdict(float)
@@ -124,29 +124,40 @@ with right, st.container(border=True):
                 note += f" · 리스크 태그 Safe-Guard가 {cut}개 자산 비중 축소"
             st.caption(note)
 
-st.markdown("#### 바로가기")
-cols = st.columns(3)
-links = [
-    (
-        "views/portfolio.py",
-        "포트폴리오 현황",
-        ":material/donut_large:",
-        "종목별 비중 최적화와 비중 변화",
-    ),
-    (
-        "views/risk.py",
-        "리스크 모니터링",
-        ":material/shield:",
-        "VaR·CVaR 게이지, 낙폭, Safe-Guard 발동 현황",
-    ),
-    (
-        "views/research.py",
-        "에이전트 리서치",
-        ":material/travel_explore:",
-        "질문 → 추론 과정 → 출처 포함 리포트",
-    ),
-]
-for col, (target, label, icon, desc) in zip(cols, links):
-    with col, st.container(border=True):
-        st.page_link(target, label=label, icon=icon)
-        st.caption(desc)
+# 2행: 현재 모델의 낙폭 추이와 연도별(Walk-Forward 구간별) 성과
+if perf:
+    left, right = st.columns([3, 2], gap="medium")
+    with left, panel("낙폭 추이 · 현재 모델"):
+        limit = perf.get("mdd_limit") or 0.15
+        charts.show(
+            charts.underwater(
+                series["dates"], series["model"]["drawdown"], limit=limit, height=260
+            ),
+            key="home_underwater",
+        )
+        st.caption(
+            f"고점 대비 하락률. 빨간 선은 MDD Safe-Guard 한도(-{limit:.0%})입니다."
+        )
+    with right, panel("연도별 성과 · 현재 모델"):
+        rows = []
+        for w in entries["model"].get("windows", []):
+            m = w.get("metrics", {})
+            rows.append(
+                {
+                    "테스트 연도": window_label(perf, w["window"]),
+                    "누적 수익률": m.get("cumulative_return"),
+                    "샤프": m.get("sharpe"),
+                    "MDD": -(m.get("mdd") or 0),
+                }
+            )
+        st.dataframe(
+            pd.DataFrame(rows),
+            hide_index=True,
+            width="stretch",
+            column_config={
+                "누적 수익률": st.column_config.NumberColumn(format="percent"),
+                "샤프": st.column_config.NumberColumn(format="%.2f"),
+                "MDD": st.column_config.NumberColumn(format="percent"),
+            },
+        )
+        st.caption("구간마다 그 이전 데이터로만 재학습한 out-of-sample 결과입니다.")

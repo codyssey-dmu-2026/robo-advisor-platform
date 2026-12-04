@@ -2,9 +2,9 @@
 
 .streamlit/config.toml이 색·글꼴·모서리 같은 기본 토큰을 정하고, 여기서는 Streamlit 옵션으로는
 바꿀 수 없는 부분만 다룬다.
-- 페이지 머리말: 경로(브레드크럼) + 작은 제목, 아래 1px 구분선
-- KPI 카드(st.metric): 각진 패널, 왼쪽 강조선, 작은 라벨, 같은 너비 숫자(tabular-nums)
-- 사이드바: 촘촘한 메뉴, 현재 페이지 왼쪽 파란 막대, 서비스 상태 태그
+- 페이지 머리말: 경로(브레드크럼) + 제목·설명 한 줄
+- KPI(st.metric): 간격 없이 이어 붙인 띠, 작은 라벨, 같은 너비 숫자(tabular-nums)
+- 상단 메뉴 막대, 상태 띠(서비스·모델·기준일), 패널 머리 막대, KPI 띠
 - 본문 배경의 옅은 격자무늬, 탭·익스팬더·구분선 정리
 
 색은 사용자가 보고 있는 테마(라이트/다크)에 맞춰 Blueprint 회색 단계에서 고른다.
@@ -24,6 +24,18 @@ PRETENDARD_CSS = (
 MONO_CSS = (
     "https://fonts.googleapis.com/css2?"
     "family=JetBrains+Mono:wght@400;500;600&display=swap"
+)
+
+
+# 패널(core.ui.panel) 상자: 머리 막대를 가진 세로 블록
+PANEL_BOX = (
+    '[data-testid="stVerticalBlock"]'
+    ':has(> [data-testid="stElementContainer"] .bp-panel-head)'
+)
+# KPI 띠: st.metric이 들어 있는 가로 블록
+KPI_ROW = (
+    '[data-testid="stHorizontalBlock"]'
+    ':has(> [data-testid="stColumn"] [data-testid="stMetric"])'
 )
 
 
@@ -89,16 +101,55 @@ def _css(s: Surface) -> str:
   background-size: 24px 24px;
 }}
 [data-testid="stMainBlockContainer"] {{
-  /* 상단 헤더 막대(약 3.75rem)에 경로 표시가 가려지지 않도록 */
-  padding-top: 4.75rem;
-  padding-bottom: 3rem;
-  max-width: 1440px;
+  /* 상단 메뉴 막대(약 3.75rem) 바로 아래부터. 화면 너비 전체를 쓰는 관제실 배치 */
+  padding: 4.5rem 1.5rem 3rem;
+  max-width: none;
+}}
+[data-testid="stMainBlockContainer"] > [data-testid="stVerticalBlock"] {{
+  gap: 0.75rem;
 }}
 [data-testid="stDecoration"] {{ display: none; }}
+
+/* ── 상단 메뉴 막대 (st.navigation position="top") ──────────────────── */
 [data-testid="stHeader"] {{
-  background: {s.page};
+  background: {s.panel};
   border-bottom: 1px solid {s.border};
 }}
+[data-testid="stTopNavLink"] {{
+  border-radius: 0 !important;
+  border-bottom: 2px solid transparent;
+  font-size: 0.88rem;
+}}
+[data-testid="stTopNavLink"][aria-current="page"] {{
+  border-bottom-color: {s.accent};
+  color: {s.accent};
+  background: transparent;
+}}
+
+/* 상태 띠 (app.status_bar) */
+.bp-statusbar {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 1.25rem;
+  font-size: 0.8rem;
+  color: {s.ink};
+  padding: 0.15rem 0;
+}}
+.bp-sb-item {{ display: inline-flex; align-items: center; gap: 0.4rem; }}
+.bp-sb-item + .bp-sb-item {{
+  border-left: 1px solid {s.border};
+  padding-left: 1.25rem;
+}}
+.bp-sb-key {{
+  font-family: {MONO};
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: {s.muted};
+}}
+.bp-dot {{ width: 8px; height: 8px; display: inline-block; }}
+.bp-dot.ok {{ background: {status["good"]}; }}
+.bp-dot.bad {{ background: {status["critical"]}; }}
 
 /* ── 제목: 작고 단단하게. 소제목은 아래 구분선 ───────────────────────── */
 [data-testid="stMain"] h1 {{ letter-spacing: -0.01em; padding-bottom: 0.1rem; }}
@@ -109,11 +160,7 @@ def _css(s: Surface) -> str:
 }}
 
 /* 페이지 머리말 (core.ui.page_header) */
-.bp-header {{
-  border-bottom: 1px solid {s.border};
-  padding-bottom: 0.75rem;
-  margin-bottom: 0.25rem;
-}}
+.bp-header {{ padding: 0.25rem 0 0; }}
 .bp-crumbs {{
   font-size: 0.75rem;
   font-weight: 600;
@@ -126,20 +173,55 @@ def _css(s: Surface) -> str:
 }}
 .bp-crumbs .bp-sep {{ opacity: 0.5; }}
 .bp-crumbs .bp-here {{ color: {s.accent}; }}
-.bp-title {{
-  font-size: 1.6rem;
+.bp-title-row {{
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.9rem;
+  margin-top: 0.2rem;
+}}
+.bp-title {{ font-size: 1.4rem; font-weight: 600; color: {s.ink}; line-height: 1.25; }}
+.bp-subtitle {{ color: {s.muted}; font-size: 0.85rem; }}
+
+/* ── 패널 (core.ui.panel): 테두리 상자 맨 위를 가로지르는 머리 막대 ──── */
+{PANEL_BOX} {{
+  background: {s.page};
+}}
+.bp-panel-head {{
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  /* 상자 안쪽 여백(1rem)만큼 바깥으로 넓혀 테두리에 붙인다 */
+  margin: calc(-1rem + 1px) calc(-1rem + 1px) 0.25rem;
+  padding: 0.45rem 1rem;
+  background: {s.panel};
+  border-bottom: 1px solid {s.border};
+  border-top: 2px solid {s.accent};
+  font-size: 0.85rem;
   font-weight: 600;
   color: {s.ink};
-  margin: 0.35rem 0 0.15rem;
-  line-height: 1.25;
 }}
-.bp-subtitle {{ color: {s.muted}; font-size: 0.9rem; }}
+.bp-panel-id {{
+  font-family: {MONO};
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: {s.accent};
+}}
 
 /* ── KPI 카드 (st.metric) ─────────────────────────────────────────── */
 [data-testid="stMetric"] {{
   background: {s.panel};
-  border-left: 3px solid {s.accent} !important;
-  padding: 0.75rem 0.9rem !important;
+  padding: 0.7rem 0.9rem !important;
+}}
+/* 테두리 있는 KPI가 한 줄에 여러 개면 간격을 없애 주식 시세판 같은 띠로 잇는다 */
+{KPI_ROW} {{
+  gap: 0 !important;
+  border-top: 2px solid {s.accent};
+}}
+{KPI_ROW}
+  > [data-testid="stColumn"] + [data-testid="stColumn"] [data-testid="stMetric"] {{
+  margin-left: -1px;
 }}
 /* 라벨은 한글이라 고정폭·자간 확대 대신 작은 굵은 글씨로 (영문 약어만 대문자 유지) */
 [data-testid="stMetricLabel"] p {{
@@ -171,45 +253,6 @@ def _css(s: Surface) -> str:
 [data-testid="stExpander"] summary {{ font-size: 0.85rem; }}
 [data-testid="stCaptionContainer"] code, .bp-mono {{ font-family: {MONO}; }}
 
-/* ── 사이드바: 촘촘한 메뉴, 현재 페이지 왼쪽 막대 ───────────────────── */
-[data-testid="stNavSectionHeader"] {{
-  font-size: 0.72rem !important;
-  font-weight: 600;
-  color: {s.muted} !important;
-  margin-top: 0.75rem;
-}}
-[data-testid="stSidebarNavLink"] {{
-  border-left: 2px solid transparent;
-  padding-top: 0.15rem;
-  padding-bottom: 0.15rem;
-}}
-[data-testid="stSidebarNavLink"][aria-current="page"] {{
-  border-left-color: {s.accent};
-  background: {s.accent_bg};
-}}
-
-/* 서비스 상태 목록 (app.sidebar_status) */
-.bp-section-label {{
-  font-family: {MONO};
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: {s.muted};
-  margin: 0.25rem 0 0.5rem;
-}}
-.bp-status {{
-  display: grid;
-  grid-template-columns: 8px 1fr auto;
-  gap: 0.1rem 0.55rem;
-  align-items: center;
-  padding: 0.45rem 0;
-  border-bottom: 1px solid {s.border};
-  font-size: 0.85rem;
-}}
-.bp-status .bp-dot {{ width: 8px; height: 8px; }}
-.bp-status .bp-dot.ok {{ background: {status["good"]}; }}
-.bp-status .bp-dot.bad {{ background: {status["critical"]}; }}
-.bp-status .bp-desc {{ grid-column: 2 / 4; color: {s.muted}; font-size: 0.75rem; }}
 .bp-tag {{
   /* 영문(UNKNOWN 등)은 고정폭, 한글(정상)은 Pretendard로 대체. 자간을 벌리지 않음 */
   font-family: {MONO}, 'Pretendard Variable', Pretendard, sans-serif;

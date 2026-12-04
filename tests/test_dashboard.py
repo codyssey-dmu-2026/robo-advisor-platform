@@ -597,11 +597,11 @@ def test_26_shap_page_shows_real_explanation_without_opt_in(online_gateway):
 
 @pytest.mark.parametrize("page", [None, *PAGES])
 def test_17_dashboard_pages_render_when_gateway_offline(page):
-    """17. Gateway 오프라인에서도 각 페이지가 예외 없이 렌더링되고 사이드바에 오프라인 안내가 뜨는지 검증"""
+    """17. Gateway 오프라인에서도 각 페이지가 예외 없이 렌더링되고 상태 띠에 오프라인 안내가 뜨는지 검증"""
     at = AppTest.from_file(APP, default_timeout=30)
     at.run()
     if page:
         at.switch_page(page)
         at.run()
     assert not at.exception, [e.value for e in at.exception]
-    assert at.sidebar.error, "사이드바에 Gateway 오프라인 안내가 없음"
+    assert at.error, "상태 띠에 Gateway 오프라인 안내가 없음"

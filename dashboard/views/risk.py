@@ -13,6 +13,7 @@ from core.ui import (
     empty_state,
     load,
     page_header,
+    panel,
     pct,
     perf_entries,
     risk_tag_table,
@@ -92,8 +93,7 @@ if perf:
     )
     frame = frame[(frame["날짜"] >= start) & (frame["날짜"] <= end)]
 
-    with st.container(border=True):
-        st.markdown("**낙폭 추이 (Underwater)**")
+    with panel("낙폭 추이 (Underwater)"):
         st.caption(
             "4년 연속 운용 기준 고점 대비 하락률. 빨간 선(-15%) 아래가 Safe-Guard 한도 초과 구간입니다."
         )
@@ -112,8 +112,7 @@ if perf:
             },
         )
 
-    with st.container(border=True):
-        st.markdown("**Safe-Guard 한도 초과 기록**")
+    with panel("Safe-Guard 한도 초과 기록"):
         events = [
             e for e in perf["breaches"] if e["end"] >= start and e["start"] <= end
         ]
@@ -194,8 +193,7 @@ if guard:
 
     if days:
         left, right = st.columns([3, 2], gap="medium")
-        with left, st.container(border=True):
-            st.markdown("**발동일별 축소 비중**")
+        with left, panel("발동일별 축소 비중"):
             st.caption("막대가 있는 날이 Safe-Guard가 비중을 조정한 결정일입니다.")
             charts.show(
                 charts.date_bars(
@@ -221,8 +219,7 @@ if guard:
                     "축소 비중": st.column_config.NumberColumn(format="percent")
                 },
             )
-        with right, st.container(border=True):
-            st.markdown("**자산별 발동일 수**")
+        with right, panel("자산별 발동일 수"):
             st.caption("위험 신호로 비중이 줄어든 날이 많은 자산 순")
             assets = guard["by_asset"]
             charts.show(
@@ -320,8 +317,7 @@ if guard:
             )
         ]
         left, right = st.columns([3, 2], gap="medium")
-        with right, st.container(border=True):
-            st.markdown("**누적 수익률 차이 (켬 − 끔)**")
+        with right, panel("누적 수익률 차이 (켬 − 끔)"):
             st.caption("0보다 위면 Safe-Guard를 켠 쪽이 앞선 날입니다.")
             gap_lines = {"켬 − 끔": (dates, gap)}
             charts.show(
@@ -330,8 +326,7 @@ if guard:
                 ),
                 key="guard_backtest_gap",
             )
-        with left, st.container(border=True):
-            st.markdown("**누적 수익률 비교**")
+        with left, panel("누적 수익률 비교"):
             st.caption("같은 모델로 Safe-Guard만 끄고 켠 두 재생입니다.")
             charts.show(
                 charts.line(lines, colors=charts.color_map(list(lines)), height=300),
