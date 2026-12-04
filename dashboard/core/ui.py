@@ -1,6 +1,7 @@
 """화면 공통 부품: 페이지 머리말, 상태 배지, 오류·빈 상태 카드, 숫자 형식, 면책 조항."""
 
 from collections.abc import Callable
+from html import escape
 from typing import Any
 
 import pandas as pd
@@ -133,10 +134,24 @@ def window_label(perf: dict, window: int) -> str:
 
 
 def page_header(title: str, subtitle: str, *, data_mode: str | None = None) -> None:
+    """경로(브레드크럼) + 제목 + 설명. 오른쪽에는 데이터 출처 배지.
+
+    경로의 메뉴 그룹 이름은 app.py가 st.session_state["nav_section"]에 넣어 둔다.
+    """
+    section = st.session_state.get("nav_section") or ""
+    crumbs = ["ROBO-ADVISOR", *([section] if section else []), title]
+    crumb_html = '<span class="bp-sep">/</span>'.join(
+        f'<span class="{"bp-here" if i == len(crumbs) - 1 else ""}">{escape(c)}</span>'
+        for i, c in enumerate(crumbs)
+    )
     left, right = st.columns([5, 2], vertical_alignment="bottom")
     with left:
-        st.title(title)
-        st.caption(subtitle)
+        # 제목·설명은 코드에 고정된 문자열이지만 HTML로 넣으므로 이스케이프한다
+        st.html(
+            f'<div class="bp-header"><div class="bp-crumbs">{crumb_html}</div>'
+            f'<div class="bp-title" role="heading" aria-level="1">{escape(title)}</div>'
+            f'<div class="bp-subtitle">{escape(subtitle)}</div></div>'
+        )
     with right:
         with st.container(horizontal=True, horizontal_alignment="right"):
             if data_mode == "synthetic":
@@ -227,4 +242,6 @@ def evaluated_runs(bt: dict) -> list[tuple[str, dict]]:
 
 def footer() -> None:
     st.divider()
-    st.caption(f":material/gavel: **금융 면책 조항** · {DISCLAIMER}")
+    st.html(
+        f'<div class="bp-callout" role="note"><b>금융 면책 조항</b> · {escape(DISCLAIMER)}</div>'
+    )

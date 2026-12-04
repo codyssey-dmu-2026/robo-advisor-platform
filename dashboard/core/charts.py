@@ -1,16 +1,22 @@
-"""Plotly 차트 공통 스타일.
+"""Plotly 차트 공통 스타일 (Blueprint 디자인 토큰 기반).
 
 색 규칙 (데이터 시각화 가이드):
-- 범주(전략·자산군)는 검증된 팔레트를 정해진 순서로 사용하고, 범주가 바뀌어도 같은 대상은 같은 색
-- 상태(정상/주의/위험)는 별도 상태색만 쓰고 항상 아이콘·문구와 함께 표시
+- 범주(전략·자산군)는 Blueprint 확장 색상에서 고른 팔레트를 정해진 순서로 사용하고, 같은 대상은 같은 색
+  (라이트·다크 모두 색각 이상 구분 검증 통과. 라이트의 금색만 흰 배경 대비 3:1 미만이라 '표로 보기'로 보완)
+- 상태(정상/주의/위험)는 범주 팔레트와 겹치지 않는 Blueprint intent 단계만 쓰고 항상 아이콘·문구와 함께 표시
 - 양수/음수(SHAP 기여도)는 파랑↔빨강 발산 팔레트
-- 선 2px, 격자는 옅은 실선, 모든 차트는 '표로 보기'를 함께 제공
+- 선 2px, 격자는 옅은 실선, 막대 끝은 Blueprint처럼 거의 각지게(2px), 모든 차트는 '표로 보기'를 함께 제공
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import plotly.graph_objects as go
 import streamlit as st
+
+# 고정폭 글꼴은 영문만 있는 라벨(상태 태그 등)에만 쓴다. 한글이 섞이면 고정폭 공백 때문에 간격이 벌어짐
+MONO = "'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace"
+# 차트 글자(축 눈금·범례·값 라벨)는 한글이 섞이므로 본문과 같은 Pretendard
+SANS = "'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif"
 
 
 @dataclass(frozen=True)
@@ -25,58 +31,72 @@ class Palette:
     positive: str
     negative: str
     neutral: str
+    status: dict[str, str] = field(default_factory=dict)
+    # 이 색 위에 올리는 글씨는 흰색 대신 어두운 색 (밝은 노랑 계열)
+    light_fills: tuple[str, ...] = ()
 
 
 LIGHT = Palette(
     series=(
-        "#2a78d6",
-        "#eb6834",
-        "#1baf7a",
-        "#eda100",
-        "#e87ba4",
-        "#008300",
-        "#6250d6",
-        "#e34948",
+        "#2d72d2",  # blue3
+        "#c87619",  # orange3
+        "#00a396",  # turquoise3
+        "#cd4246",  # red3
+        "#d1980b",  # gold3
+        "#db2c6f",  # rose3
+        "#7961db",  # indigo3
+        "#29a634",  # forest3
     ),
-    surface="#fcfcfb",
-    ink="#0b0b0b",
-    ink_secondary="#52514e",
-    muted="#898781",
-    grid="#e1e0d9",
-    axis="#c3c2b7",
-    positive="#2a78d6",
-    negative="#e34948",
-    neutral="#c3c2b7",
+    surface="#ffffff",
+    ink="#1c2127",
+    ink_secondary="#404854",
+    muted="#5f6b7c",
+    grid="#e5e8eb",
+    axis="#c5cbd3",
+    positive="#2d72d2",
+    negative="#cd4246",
+    neutral="#c5cbd3",
+    status={
+        "good": "#1c6e42",  # green2
+        "warning": "#935610",  # orange2
+        "serious": "#b83211",  # vermilion2
+        "critical": "#ac2f33",  # red2
+    },
+    light_fills=("#d1980b",),
 )
 DARK = Palette(
     series=(
-        "#3987e5",
-        "#d95926",
-        "#199e70",
-        "#c98500",
-        "#d55181",
-        "#008300",
-        "#9085e9",
-        "#e66767",
+        "#4c90f0",  # blue4
+        "#c87619",  # orange3
+        "#00a396",  # turquoise3
+        "#d65a5e",  # red3~4 사이 (다크 밝기 범위 맞춤)
+        "#c99000",  # gold3를 다크 밝기 범위로 조정
+        "#f5498b",  # rose4
+        "#9881f3",  # indigo4
+        "#29a634",  # forest3
     ),
-    surface="#1a1a19",
-    ink="#f0efec",
-    ink_secondary="#c3c2b7",
-    muted="#898781",
-    grid="#2c2c2a",
-    axis="#383835",
-    positive="#3987e5",
-    negative="#e66767",
-    neutral="#383835",
+    surface="#252a31",
+    ink="#f6f7f9",
+    ink_secondary="#d3d8de",
+    muted="#abb3bf",
+    grid="#2f343c",
+    axis="#404854",
+    positive="#4c90f0",
+    negative="#e76a6e",
+    neutral="#404854",
+    status={
+        "good": "#32a467",  # green4
+        "warning": "#fbb360",  # orange5
+        "serious": "#eb6847",  # vermilion4
+        "critical": "#fa999c",  # red5
+    },
+    light_fills=("#c99000",),
 )
 
-# 상태색은 테마와 무관하게 고정
-STATUS = {
-    "good": "#0ca30c",
-    "warning": "#fab219",
-    "serious": "#ec835a",
-    "critical": "#d03b3b",
-}
+
+def status_color(level: str) -> str:
+    """상태색 (good/warning/serious/critical). 테마에 맞는 단계를 돌려준다."""
+    return palette().status[level]
 
 
 def palette() -> Palette:
@@ -106,9 +126,13 @@ def style(
         margin=dict(l=8, r=8, t=36, b=8),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        font=dict(color=p.ink_secondary, size=13),
+        font=dict(family=SANS, color=p.ink_secondary, size=12),
         hovermode=hover,
-        hoverlabel=dict(bgcolor=p.surface, bordercolor=p.grid, font=dict(color=p.ink)),
+        hoverlabel=dict(
+            bgcolor=p.surface,
+            bordercolor=p.axis,
+            font=dict(family=SANS, color=p.ink, size=12),
+        ),
         legend=dict(
             orientation="h",
             yanchor="bottom",
@@ -122,7 +146,7 @@ def style(
     fig.update_xaxes(
         showgrid=False,
         linecolor=p.axis,
-        tickfont=dict(color=p.muted),
+        tickfont=dict(family=SANS, color=p.muted, size=11),
         zeroline=False,
         automargin=True,
     )
@@ -130,7 +154,7 @@ def style(
         gridcolor=p.grid,
         gridwidth=1,
         linecolor=p.axis,
-        tickfont=dict(color=p.muted),
+        tickfont=dict(family=SANS, color=p.muted, size=11),
         zeroline=False,
         automargin=True,
     )
@@ -216,10 +240,10 @@ def underwater(x: list, drawdown: list, *, limit: float = 0.15, height: int = 30
     )
     fig.add_hline(
         y=-limit,
-        line=dict(color=STATUS["critical"], width=1.5),
+        line=dict(color=status_color("critical"), width=1.5),
         annotation_text=f"⚠ Safe-Guard 한도 -{limit:.0%}",
         annotation_position="bottom left",
-        annotation_font=dict(color=STATUS["critical"], size=12),
+        annotation_font=dict(color=status_color("critical"), size=12),
     )
     style(fig, height=height, percent_y=True)
     lowest = min([v for v in neg if v is not None] + [-limit])
@@ -265,7 +289,7 @@ def hbar(
             x=values,
             y=labels,
             orientation="h",
-            marker=dict(color=p.series[0], cornerradius=4),
+            marker=dict(color=p.series[0], cornerradius=2),
             text=[f"{v:.1%}" if percent else f"{v:,.{digits}f}" for v in values],
             textposition="outside",
             textfont=dict(color=p.ink),
@@ -292,7 +316,7 @@ def date_bars(x: list, values: list[float], *, name: str, height: int = 260):
             x=x,
             y=values,
             name=name,
-            marker=dict(color=p.series[0], cornerradius=4),
+            marker=dict(color=p.series[0], cornerradius=2),
             hovertemplate=f"%{{x|%Y-%m-%d}}<br>{name} %{{y:.1%}}<extra></extra>",
         )
     )
@@ -322,7 +346,7 @@ def grouped_bar(
                 name=name,
                 marker=dict(
                     color=colors[name],
-                    cornerradius=4,
+                    cornerradius=2,
                     line=dict(color=p.surface, width=2),
                 ),
                 hovertemplate=f"{name} %{{x}}: "
@@ -348,7 +372,7 @@ def donut(
     p = palette()
     fills = [colors[label] for label in labels]
     # 노란 계열 위에는 흰 글씨 대비가 부족하므로 검정 글씨
-    ink = ["#0b0b0b" if f in ("#eda100", "#c98500") else "#ffffff" for f in fills]
+    ink = ["#1c2127" if f in p.light_fills else "#ffffff" for f in fills]
     fig = go.Figure(
         go.Pie(
             labels=labels,
@@ -408,9 +432,9 @@ def gauge(value: float, *, limit: float, title: str, height: int = 220):
     p = palette()
     ratio = value / limit if limit else 0
     color = (
-        STATUS["good"]
+        status_color("good")
         if ratio < 0.6
-        else STATUS["warning"] if ratio < 1 else STATUS["critical"]
+        else status_color("warning") if ratio < 1 else status_color("critical")
     )
     fig = go.Figure(
         go.Indicator(
@@ -423,13 +447,13 @@ def gauge(value: float, *, limit: float, title: str, height: int = 220):
                     range=[0, max(limit * 100 * 1.25, value * 100 * 1.1)],
                     ticksuffix="%",
                     tickcolor=p.muted,
-                    tickfont=dict(color=p.muted),
+                    tickfont=dict(family=SANS, color=p.muted, size=11),
                 ),
                 bar=dict(color=color, thickness=0.28),
                 bgcolor=p.grid,
                 borderwidth=0,
                 threshold=dict(
-                    line=dict(color=STATUS["critical"], width=3),
+                    line=dict(color=status_color("critical"), width=3),
                     thickness=0.85,
                     value=limit * 100,
                 ),

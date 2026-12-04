@@ -1,6 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="220" height="40" viewBox="0 0 220 40" role="img" aria-label="Robo-Advisor">
-  <rect x="2" y="4" width="32" height="32" rx="9" fill="#2a78d6"/>
-  <polyline points="9,26 15,19 20,23 27,13" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="27" cy="13" r="2.4" fill="#ffffff"/>
-  <text x="44" y="27" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="19" font-weight="700" fill="#2a78d6">Robo-Advisor</text>
+  <!-- 각진 사각 마크 + 고정폭 대문자 워드마크 (라이트·다크 배경 모두에서 보이는 회색·파랑) -->
+  <rect x="3" y="7" width="26" height="26" fill="none" stroke="#2d72d2" stroke-width="2"/>
+  <polyline points="8,26 13,20 17,23 24,13" fill="none" stroke="#2d72d2" stroke-width="2.2" stroke-linejoin="miter"/>
+  <rect x="22" y="11" width="4" height="4" fill="#2d72d2"/>
+  <text x="40" y="25" font-family="'JetBrains Mono', ui-monospace, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="2.2" fill="#8f99a8">ROBO·ADVISOR</text>
 </svg>

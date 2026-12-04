@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40" role="img" aria-label="Robo-Advisor">
-  <rect x="4" y="4" width="32" height="32" rx="9" fill="#2a78d6"/>
-  <polyline points="11,26 17,19 22,23 29,13" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="29" cy="13" r="2.4" fill="#ffffff"/>
+  <rect x="7" y="7" width="26" height="26" fill="none" stroke="#2d72d2" stroke-width="2"/>
+  <polyline points="12,26 17,20 21,23 28,13" fill="none" stroke="#2d72d2" stroke-width="2.2" stroke-linejoin="miter"/>
+  <rect x="26" y="11" width="4" height="4" fill="#2d72d2"/>
 </svg>

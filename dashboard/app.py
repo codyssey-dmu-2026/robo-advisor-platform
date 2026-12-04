@@ -5,12 +5,14 @@
 대시보드는 모델 파일을 직접 로드하지 않고 API Gateway와 HTTP로만 통신한다 (MSA 제약).
 """
 
+from html import escape
 from pathlib import Path
 
 import streamlit as st
 
 from core import api
 from core.print_support import enable_print_layout
+from core.theme import apply_theme
 from core.ui import SERVICE_LABELS, footer
 
 st.set_page_config(
@@ -74,7 +76,7 @@ PAGES = {
 
 
 def sidebar_status() -> None:
-    st.markdown("##### :material/hub: 시스템 상태")
+    st.html('<div class="bp-section-label">System status</div>')
     try:
         services = api.health().get("services", {})
     except api.ApiError as error:
@@ -82,19 +84,19 @@ def sidebar_status() -> None:
             f"API Gateway 오프라인\n\n{error.hint or ''}", icon=":material/cloud_off:"
         )
         return
+    rows = []
     for key, (name, desc) in SERVICE_LABELS.items():
         info = services.get(key, {})
         ok = info.get("status") == "ok"
-        icon, label = (
-            (":material/check_circle:", "정상")
-            if ok
-            else (":material/error:", info.get("status", "unknown"))
+        state, label = ("ok", "정상") if ok else ("bad", info.get("status", "unknown"))
+        # 상태 문자열은 Gateway 응답이므로 이스케이프. 색만이 아니라 글자 태그로도 상태를 표시
+        rows.append(
+            f'<div class="bp-status"><span class="bp-dot {state}"></span>'
+            f"<b>{escape(name)}</b>"
+            f'<span class="bp-tag {state}">{escape(str(label))}</span>'
+            f'<span class="bp-desc">{escape(desc)}</span></div>'
         )
-        st.markdown(
-            f"{icon} **{name}** · {label}  \n"
-            f"<span style='opacity:.65;font-size:.8rem'>{desc}</span>",
-            unsafe_allow_html=True,
-        )
+    st.html("".join(rows))
     if st.button("상태 새로고침", icon=":material/refresh:", width="stretch"):
         api.health.clear()
         st.rerun()
@@ -107,6 +109,12 @@ st.logo(
 )
 
 page = st.navigation(PAGES, position="sidebar", expanded=True)
+
+# 페이지 머리말의 경로 표시용: 현재 페이지가 속한 메뉴 그룹 이름 (core.ui.page_header)
+st.session_state["nav_section"] = next(
+    (group for group, pages in PAGES.items() if page in pages), ""
+)
+apply_theme()
 
 with st.sidebar:
     st.caption("에이전틱 RAG × 강화학습 통합 자율 로보어드바이저")
