@@ -1,5 +1,8 @@
-# 대시보드 테마. 라이트/다크 두 벌을 정의하면 우측 상단 ⋮ 메뉴의 System·Light·Dark로 전환
-# 색상은 검증된 데이터 시각화 팔레트(색각 이상 대비 검증 통과)를 사용
+# 대시보드 테마: 팔란티어 오픈소스 UI 툴킷 Blueprint(Apache-2.0)의 디자인 토큰 기반
+# - 색: @blueprintjs/colors (dark-gray1~5, light-gray1~5, blue3 등)
+# - 모서리 2px, 기본 글자 14px, 촘촘한 간격 (Blueprint core 변수)
+# 라이트/다크 두 벌을 정의하면 우측 상단 ⋮ 메뉴의 System·Light·Dark로 전환 (기본값은 OS 설정)
+# 추가 스타일(KPI 카드·머리말·사이드바)은 dashboard/core/theme.py의 CSS에서 정의
 
 [server]
 headless = true
@@ -12,33 +15,66 @@ gatherUsageStats = false
 toolbarMode = "viewer"
 
 [theme]
-font = "Pretendard, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, -apple-system, 'Segoe UI', sans-serif"
-headingFontWeights = [700, 650, 600]
-baseRadius = "0.75rem"
-buttonRadius = "0.6rem"
+# 웹 글꼴(Pretendard·JetBrains Mono)은 dashboard/core/theme.py의 @import로 불러온다.
+# (이 옵션의 "이름:URL" 형식은 대체 글꼴 목록과 함께 쓸 수 없어서 분리함)
+# 글꼴 CDN을 못 쓰는 환경(오프라인)에서는 뒤쪽 시스템 글꼴로 대체
+font = "'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif"
+codeFont = "'JetBrains Mono', 'Pretendard Variable', ui-monospace, Consolas, monospace"
+baseFontSize = 14
+headingFontSizes = ["1.6rem", "1.25rem", "1.05rem", "0.95rem", "0.85rem", "0.75rem"]
+headingFontWeights = [600, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.75rem"
+metricValueFontWeight = 500
+baseRadius = "2px"
+buttonRadius = "2px"
 showWidgetBorder = true
 showSidebarBorder = true
 
 [theme.light]
-primaryColor = "#2a78d6"
-backgroundColor = "#f9f9f7"
-secondaryBackgroundColor = "#f0efec"
-textColor = "#0b0b0b"
-borderColor = "#e1e0d9"
-linkColor = "#256abf"
-chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"]
+primaryColor = "#2d72d2"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f6f7f9"
+textColor = "#1c2127"
+borderColor = "#dce0e5"
+linkColor = "#215db0"
+codeTextColor = "#215db0"
+codeBackgroundColor = "#edeff2"
+dataframeHeaderBackgroundColor = "#f6f7f9"
+redColor = "#cd4246"
+orangeColor = "#c87619"
+yellowColor = "#d1980b"
+blueColor = "#2d72d2"
+greenColor = "#238551"
+violetColor = "#7961db"
+grayColor = "#5f6b7c"
+chartCategoricalColors = ["#2d72d2", "#c87619", "#00a396", "#cd4246", "#d1980b", "#db2c6f", "#7961db", "#29a634"]
 
 [theme.light.sidebar]
-backgroundColor = "#fcfcfb"
+backgroundColor = "#f6f7f9"
+secondaryBackgroundColor = "#ffffff"
+borderColor = "#dce0e5"
 
 [theme.dark]
-primaryColor = "#3987e5"
-backgroundColor = "#0d0d0d"
-secondaryBackgroundColor = "#1a1a19"
-textColor = "#f0efec"
-borderColor = "#2c2c2a"
-linkColor = "#6da7ec"
-chartCategoricalColors = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#008300", "#9085e9", "#e66767"]
+primaryColor = "#2d72d2"
+backgroundColor = "#1c2127"
+secondaryBackgroundColor = "#252a31"
+textColor = "#f6f7f9"
+borderColor = "#383e47"
+linkColor = "#8abbff"
+codeTextColor = "#8abbff"
+codeBackgroundColor = "#2f343c"
+dataframeHeaderBackgroundColor = "#2f343c"
+dataframeBorderColor = "#383e47"
+redColor = "#e76a6e"
+orangeColor = "#ec9a3c"
+yellowColor = "#f0b726"
+blueColor = "#4c90f0"
+greenColor = "#32a467"
+violetColor = "#9881f3"
+grayColor = "#abb3bf"
+chartCategoricalColors = ["#4c90f0", "#c87619", "#00a396", "#d65a5e", "#c99000", "#f5498b", "#9881f3", "#29a634"]
 
 [theme.dark.sidebar]
-backgroundColor = "#141413"
+backgroundColor = "#111418"
+secondaryBackgroundColor = "#1c2127"
+borderColor = "#2f343c"
