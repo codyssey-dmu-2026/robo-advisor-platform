@@ -154,7 +154,8 @@ if perf:
     ):
         lines = comparison_series(perf, "cumulative_return")
         colors = charts.color_map(list(lines))
-        charts.show(charts.line(lines, colors=colors, height=320), key="home_line")
+        # 오른쪽 열(모델 프로필 + 자산군 비중)과 높이를 맞춘다
+        charts.show(charts.line(lines, colors=colors, height=462), key="home_line")
         table_view(
             pd.DataFrame(
                 [{"전략": name, "누적 수익률": y[-1]} for name, (_, y) in lines.items()]
