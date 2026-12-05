@@ -125,7 +125,7 @@ def status_bar() -> None:
         if st.button(
             "",
             icon=":material/refresh:",
-            help="서비스 상태 새로고침 · 테마 변경은 우측 상단 ⋮ 메뉴의 System·Light·Dark",
+            help="서비스 상태 새로고침",
             key="refresh_health",
         ):
             api.health.clear()

@@ -2,7 +2,7 @@
 
 색 규칙 (데이터 시각화 가이드):
 - 범주(전략·자산군)는 Blueprint 확장 색상에서 고른 팔레트를 정해진 순서로 사용하고, 같은 대상은 같은 색
-  (라이트·다크 모두 색각 이상 구분 검증 통과. 라이트의 금색만 흰 배경 대비 3:1 미만이라 '표로 보기'로 보완)
+  (다크 배경 기준 색각 이상 구분 검증 통과)
 - 상태(정상/주의/위험)는 범주 팔레트와 겹치지 않는 Blueprint intent 단계만 쓰고 항상 아이콘·문구와 함께 표시
 - 양수/음수(SHAP 기여도)는 파랑↔빨강 발산 팔레트
 - 선 2px, 격자는 옅은 실선, 막대 끝은 Blueprint처럼 거의 각지게(2px), 모든 차트는 '표로 보기'를 함께 제공
@@ -36,34 +36,6 @@ class Palette:
     light_fills: tuple[str, ...] = ()
 
 
-LIGHT = Palette(
-    series=(
-        "#2d72d2",  # blue3
-        "#c87619",  # orange3
-        "#00a396",  # turquoise3
-        "#cd4246",  # red3
-        "#d1980b",  # gold3
-        "#db2c6f",  # rose3
-        "#7961db",  # indigo3
-        "#29a634",  # forest3
-    ),
-    surface="#ffffff",
-    ink="#1c2127",
-    ink_secondary="#404854",
-    muted="#5f6b7c",
-    grid="#e5e8eb",
-    axis="#c5cbd3",
-    positive="#2d72d2",
-    negative="#cd4246",
-    neutral="#c5cbd3",
-    status={
-        "good": "#1c6e42",  # green2
-        "warning": "#935610",  # orange2
-        "serious": "#b83211",  # vermilion2
-        "critical": "#ac2f33",  # red2
-    },
-    light_fills=("#d1980b",),
-)
 DARK = Palette(
     series=(
         "#4c90f0",  # blue4
@@ -75,7 +47,7 @@ DARK = Palette(
         "#9881f3",  # indigo4
         "#29a634",  # forest3
     ),
-    surface="#252a31",
+    surface="#252a31",  # 패널 본문 (dark-gray2)
     ink="#f6f7f9",
     ink_secondary="#d3d8de",
     muted="#abb3bf",
@@ -100,11 +72,8 @@ def status_color(level: str) -> str:
 
 
 def palette() -> Palette:
-    """현재 사용자가 보고 있는 테마(라이트/다크)에 맞는 팔레트."""
-    try:
-        return DARK if st.context.theme.type == "dark" else LIGHT
-    except Exception:
-        return LIGHT
+    """대시보드는 다크 전용이라 항상 다크 팔레트."""
+    return DARK
 
 
 def color_map(categories: list[str]) -> dict[str, str]:

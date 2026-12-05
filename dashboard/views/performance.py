@@ -171,7 +171,7 @@ def learning_curve_tab(perf: dict) -> None:
                 for r in sorted(chosen, key=lambda r: r["seed"])
                 if r["variant"] == variant
             }
-            with col, panel(f"{VARIANTS[variant]}"):
+            with col, panel(f"{VARIANTS[variant]}", icon="timeline"):
                 if lines:
                     charts.show(
                         charts.line(lines, colors=colors, percent_y=False, height=240),
@@ -219,7 +219,9 @@ if perf:
     windows = [window_label(perf, w["window"]) for w in perf["windows"]]
 
     # ---------------- 과제 성능 기준 ----------------
-    with panel("과제 성능 기준 점검 · 4년 전체"):
+    with panel(
+        "과제 성능 기준 점검 · 4년 전체", icon="task_alt", tone="green", accent=True
+    ):
         rows = []
         for kind, name in (("benchmark", "벤치마크(SPY)"), ("baseline", "동일가중")):
             other = entries[kind]["total"]
@@ -269,7 +271,7 @@ if perf:
             required=True,
         )
         label, kind = METRIC_LABELS[metric]
-        with panel(f"연도별 {label}"):
+        with panel(f"연도별 {label}", icon="bar_chart"):
             groups = {}
             for entry in perf["strategies"]:
                 by_window = {
@@ -284,7 +286,7 @@ if perf:
                 ),
                 key="perf_bar",
             )
-        with panel(f"4년 전체 {label}"):
+        with panel(f"4년 전체 {label}", icon="leaderboard"):
             totals = sorted(
                 (
                     (perf_label(e), e["total"].get(metric))

@@ -1,8 +1,8 @@
 # 대시보드 테마: 팔란티어 오픈소스 UI 툴킷 Blueprint(Apache-2.0)의 디자인 토큰 기반
-# - 색: @blueprintjs/colors (dark-gray1~5, light-gray1~5, blue3 등)
+# - 색: @blueprintjs/colors (dark-gray·gray·blue·orange 단계), 배경만 더 중립적인 차콜
 # - 모서리 2px, 기본 글자 14px, 촘촘한 간격 (Blueprint core 변수)
-# 라이트/다크 두 벌을 정의하면 우측 상단 ⋮ 메뉴의 System·Light·Dark로 전환 (기본값은 OS 설정)
-# 추가 스타일(KPI 카드·머리말·사이드바)은 dashboard/core/theme.py의 CSS에서 정의
+# 다크 전용 (라이트 테마 없음). 배경은 중립 차콜, 강조색은 파랑 + 주황
+# 추가 스타일(패널·KPI·머리말·상태 띠·흐름 띠)은 dashboard/core/theme.py의 CSS에서 정의
 
 [server]
 headless = true
@@ -11,53 +11,28 @@ headless = true
 gatherUsageStats = false
 
 [client]
-# viewer: 개발자 메뉴는 숨기고 테마 전환(System·Light·Dark)은 보이게 함. minimal은 메뉴 자체를 숨김
+# viewer: 개발자 메뉴는 숨김 (테마가 하나뿐이라 테마 전환 항목도 나오지 않음)
 toolbarMode = "viewer"
 
 [theme]
+base = "dark"
 # 웹 글꼴(Pretendard·JetBrains Mono)은 dashboard/core/theme.py의 @import로 불러온다.
 # (이 옵션의 "이름:URL" 형식은 대체 글꼴 목록과 함께 쓸 수 없어서 분리함)
 # 글꼴 CDN을 못 쓰는 환경(오프라인)에서는 뒤쪽 시스템 글꼴로 대체
 font = "'Pretendard Variable', Pretendard, 'Malgun Gothic', system-ui, sans-serif"
 codeFont = "'JetBrains Mono', 'Pretendard Variable', ui-monospace, Consolas, monospace"
 baseFontSize = 14
-headingFontSizes = ["1.6rem", "1.25rem", "1.05rem", "0.95rem", "0.85rem", "0.75rem"]
-headingFontWeights = [600, 600, 600, 600, 600, 600]
-metricValueFontSize = "1.75rem"
+headingFontSizes = ["2.4rem", "1.25rem", "1.05rem", "0.95rem", "0.85rem", "0.75rem"]
+headingFontWeights = [300, 600, 600, 600, 600, 600]
+metricValueFontSize = "1.7rem"
 metricValueFontWeight = 500
-baseRadius = "2px"
+baseRadius = "3px"
 buttonRadius = "2px"
 showWidgetBorder = true
 showSidebarBorder = true
-
-[theme.light]
 primaryColor = "#2d72d2"
-backgroundColor = "#ffffff"
-secondaryBackgroundColor = "#f6f7f9"
-textColor = "#1c2127"
-borderColor = "#dce0e5"
-linkColor = "#215db0"
-codeTextColor = "#215db0"
-codeBackgroundColor = "#edeff2"
-dataframeHeaderBackgroundColor = "#f6f7f9"
-redColor = "#cd4246"
-orangeColor = "#c87619"
-yellowColor = "#d1980b"
-blueColor = "#2d72d2"
-greenColor = "#238551"
-violetColor = "#7961db"
-grayColor = "#5f6b7c"
-chartCategoricalColors = ["#2d72d2", "#c87619", "#00a396", "#cd4246", "#d1980b", "#db2c6f", "#7961db", "#29a634"]
-
-[theme.light.sidebar]
-backgroundColor = "#f6f7f9"
-secondaryBackgroundColor = "#ffffff"
-borderColor = "#dce0e5"
-
-[theme.dark]
-primaryColor = "#2d72d2"
-backgroundColor = "#1c2127"
-secondaryBackgroundColor = "#252a31"
+backgroundColor = "#1e2124"
+secondaryBackgroundColor = "#2a2e33"
 textColor = "#f6f7f9"
 borderColor = "#383e47"
 linkColor = "#8abbff"
@@ -73,8 +48,3 @@ greenColor = "#32a467"
 violetColor = "#9881f3"
 grayColor = "#abb3bf"
 chartCategoricalColors = ["#4c90f0", "#c87619", "#00a396", "#d65a5e", "#c99000", "#f5498b", "#9881f3", "#29a634"]
-
-[theme.dark.sidebar]
-backgroundColor = "#111418"
-secondaryBackgroundColor = "#1c2127"
-borderColor = "#2f343c"

@@ -178,7 +178,12 @@ if opt:
     # ---------------- 리스크 태그 Safe-Guard 조정 내역 ----------------
     if adjustments:
         rule = guard["rule"]
-        with panel("리스크 태그 Safe-Guard 조정 내역"):
+        with panel(
+            "리스크 태그 Safe-Guard 조정 내역",
+            icon="shield",
+            tone="orange",
+            accent=True,
+        ):
             st.caption(
                 f"{opt.get('decision_date', '-')} 장 마감 기준으로 유효한 위험 이벤트를 "
                 f"반영했습니다. 위험 점수(심각도 × 신뢰도)가 {rule['threshold']:.2f} "
@@ -219,7 +224,7 @@ if opt:
                 "성과는 이 조정 없이 모델 원래 비중으로 계산한 값입니다."
             )
     elif live_tags:
-        with panel("기준일에 유효한 리스크 태그"):
+        with panel("기준일에 유효한 리스크 태그", icon="sell", tone="orange"):
             st.caption(
                 "리스크 태그 반영이 꺼져 있어 모델 원래 비중을 표시합니다."
                 if not guard.get("requested")
@@ -228,12 +233,12 @@ if opt:
             risk_tag_table(live_tags)
 
     left, right = st.columns([3, 2], gap="medium")
-    with left, panel("종목별 비중"):
+    with left, panel("종목별 비중", icon="bar_chart", tone="green"):
         charts.show(
             charts.hbar([asset_name(t) for t, _ in ranked], [w for _, w in ranked]),
             key="pf_bar",
         )
-    with right, panel("자산군 구성"):
+    with right, panel("자산군 구성", icon="donut_large", tone="green"):
         by_class = defaultdict(float)
         for t, w in weights.items():
             by_class[asset_class(t)] += w
@@ -271,7 +276,7 @@ if opt:
 # ---------------- 백테스트 성과 추이 ----------------
 st.markdown("#### 성과 추이 (Walk-Forward 백테스트)")
 if perf:
-    with panel("누적 수익률 · 전체 테스트 구간 연결"):
+    with panel("누적 수익률 · 전체 테스트 구간 연결", icon="show_chart"):
         st.caption(
             "구간(1년)마다 그 이전 데이터로만 재학습한 모델의 out-of-sample 성과를 "
             "이어 붙임 · 거래비용 차감 후 · 벤치마크는 S&P500 추종 ETF(SPY)"
@@ -296,7 +301,7 @@ if perf:
             },
         )
 
-    with panel("비중 변화 · 현재 모델의 테스트 구간"):
+    with panel("비중 변화 · 현재 모델의 테스트 구간", icon="stacked_bar_chart"):
         weights = perf.get("weights")
         if weights:
             frame = pd.DataFrame(
