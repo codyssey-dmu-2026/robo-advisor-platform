@@ -1,6 +1,7 @@
-"""화면 공통 부품: 페이지 머리말, 상태 배지, 오류·빈 상태 카드, 숫자 형식, 면책 조항."""
+"""화면 공통 부품: 페이지 머리말, 패널, 상태 배지, 오류·빈 상태 카드, 숫자 형식, 면책 조항."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
 from html import escape
 from typing import Any
 
@@ -133,44 +134,118 @@ def window_label(perf: dict, window: int) -> str:
     return f"구간 {window}"
 
 
+def _crumb_class(i: int, n: int) -> str:
+    """경로 조각의 CSS 클래스: 첫 조각(영문 루트)은 고정폭, 마지막은 현재 페이지."""
+    return "bp-root" if i == 0 else ("bp-here" if i == n - 1 else "")
+
+
 def page_header(title: str, subtitle: str, *, data_mode: str | None = None) -> None:
-    """경로(브레드크럼) + 제목 + 설명. 오른쪽에는 데이터 출처 배지.
+    """1px 줄 + 경로(브레드크럼) + 큰 얇은 제목, 오른쪽에 설명과 데이터 출처 배지.
 
     경로의 메뉴 그룹 이름은 app.py가 st.session_state["nav_section"]에 넣어 둔다.
     """
     section = st.session_state.get("nav_section") or ""
     crumbs = ["ROBO-ADVISOR", *([section] if section else []), title]
     crumb_html = '<span class="bp-sep">/</span>'.join(
-        f'<span class="{"bp-here" if i == len(crumbs) - 1 else ""}">{escape(c)}</span>'
+        f'<span class="{_crumb_class(i, len(crumbs))}">{escape(c)}</span>'
         for i, c in enumerate(crumbs)
     )
-    left, right = st.columns([5, 2], vertical_alignment="bottom")
-    with left:
-        # 제목·설명은 코드에 고정된 문자열이지만 HTML로 넣으므로 이스케이프한다
-        st.html(
-            f'<div class="bp-header"><div class="bp-crumbs">{crumb_html}</div>'
-            f'<div class="bp-title" role="heading" aria-level="1">{escape(title)}</div>'
-            f'<div class="bp-subtitle">{escape(subtitle)}</div></div>'
-        )
+    # 왼쪽: 경로 + 큰 얇은 제목, 오른쪽: 설명 + 데이터 출처 배지 (둘 다 위쪽 1px 줄)
+    # 제목·설명은 코드에 고정된 문자열이지만 HTML로 넣으므로 이스케이프한다
+    left, right = st.columns(2, gap="large")
+    left.html(
+        f'<div class="bp-hero"><div class="bp-crumbs">{crumb_html}</div>'
+        '<div class="bp-title" role="heading" aria-level="1">'
+        f"{escape(title)}</div></div>"
+    )
+    right.html(
+        f'<div class="bp-hero"><div class="bp-subtitle">{escape(subtitle)}</div></div>'
+    )
     with right:
-        with st.container(horizontal=True, horizontal_alignment="right"):
-            if data_mode == "synthetic":
-                st.badge(
-                    "DEMO · 합성 데이터",
-                    icon=":material/science:",
-                    color="orange",
-                    help="실제 시장 데이터·학습된 PPO 모델 결과가 아닌 평가 파이프라인 검증용 합성 데이터입니다.",
-                )
-            elif data_mode == "real":
-                st.badge("실데이터", icon=":material/verified:", color="green")
-            elif data_mode == "imported_unverified":
-                st.badge(
-                    "실데이터 · 잠정",
-                    icon=":material/pending_actions:",
-                    color="blue",
-                    help="rl-engine의 실제 결과를 evaluation-xai가 분석한 잠정 결과입니다. "
-                    "가격·환율·무위험수익률·시장별 시각 등 최종 평가 조건 검증이 남아 있습니다.",
-                )
+        badge_row(data_mode)
+
+
+def badge_row(data_mode: str | None) -> None:
+    """데이터 출처 배지 (실데이터·잠정·DEMO)."""
+    with st.container(horizontal=True, horizontal_alignment="right"):
+        if data_mode == "synthetic":
+            st.badge(
+                "DEMO · 합성 데이터",
+                icon=":material/science:",
+                color="orange",
+                help="실제 시장 데이터·학습된 PPO 모델 결과가 아닌 평가 파이프라인 검증용 합성 데이터입니다.",
+            )
+        elif data_mode == "real":
+            st.badge("실데이터", icon=":material/verified:", color="green")
+        elif data_mode == "imported_unverified":
+            st.badge(
+                "실데이터 · 잠정",
+                icon=":material/pending_actions:",
+                color="blue",
+                help="rl-engine의 실제 결과를 evaluation-xai가 분석한 잠정 결과입니다. "
+                "가격·환율·무위험수익률·시장별 시각 등 최종 평가 조건 검증이 남아 있습니다.",
+            )
+
+
+@contextmanager
+def panel(
+    title: str,
+    *,
+    icon: str = "insights",
+    tone: str = "blue",
+    count: int | str | None = None,
+    note: str | None = None,
+    accent: bool = False,
+) -> Iterator[None]:
+    """관제실 스타일 패널: 색 아이콘 타일 + 제목 + 개수 배지 + 한 줄 설명이 있는 머리 막대.
+
+    icon은 Material Symbols 이름(예: "monitoring"), tone은 blue·orange·green·violet·gray.
+    accent=True면 위쪽에 주황 테두리를 둘러 핵심 패널임을 표시한다.
+    제목은 st.markdown으로 그려서 화면 텍스트로도 남긴다 (테스트·스크린리더가 읽을 수 있게).
+    """
+    badge = (
+        f'<span class="bp-count">{escape(str(count))}</span>'
+        if count is not None
+        else ""
+    )
+    sub = f'<div class="bp-panel-note">{escape(note)}</div>' if note else ""
+    with st.container(border=True):
+        st.markdown(
+            f'<div class="bp-panel-head{" accent" if accent else ""}">'
+            f'<span class="bp-tile {escape(tone)}" aria-hidden="true">'
+            f"{escape(icon)}</span>"
+            f'<div><div class="bp-panel-title">{escape(title)}</div>{sub}</div>'
+            f"{badge}</div>",
+            unsafe_allow_html=True,
+        )
+        yield
+
+
+def props(items: list[tuple[str, str]], *, cols: int = 3) -> None:
+    """ "라벨 · 값" 속성 표. 값은 API 응답일 수 있으므로 이스케이프한다."""
+    cells = "".join(
+        f'<div class="bp-prop"><div class="bp-prop-key">{escape(k)}</div>'
+        f'<div class="bp-prop-val">{escape(str(v))}</div></div>'
+        for k, v in items
+    )
+    st.html(f'<div class="bp-props" style="--cols:{int(cols)}">{cells}</div>')
+
+
+def flow(title: str, steps: list[tuple[str, str, str]]) -> None:
+    """화살표로 이은 처리 흐름 띠. steps는 (이름, 설명, 상태 ok·bad·none) 목록."""
+    parts = []
+    for i, (name, desc, state) in enumerate(steps):
+        if i:
+            parts.append('<div class="bp-arrow" aria-hidden="true">→</div>')
+        parts.append(
+            f'<div class="bp-step"><div class="bp-step-name">'
+            f'<span class="bp-step-dot {escape(state)}"></span>{escape(name)}</div>'
+            f'<div class="bp-step-desc">{escape(desc)}</div></div>'
+        )
+    st.html(
+        f'<div class="bp-flow-title">← {escape(title)} →</div>'
+        f'<div class="bp-flow" role="list">{"".join(parts)}</div>'
+    )
 
 
 def load(fn: Callable[..., Any], *args, spinner: str = "불러오는 중…") -> Any | None:

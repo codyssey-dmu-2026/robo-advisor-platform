@@ -4,7 +4,7 @@ import pandas as pd
 import streamlit as st
 
 from core import api, charts
-from core.ui import load, page_header, table_view
+from core.ui import load, page_header, panel, table_view
 
 MISSION = {
     "reward_variants": ("검증 1", "보상 함수 3종 성과 비교", "One-way ANOVA"),
@@ -131,7 +131,6 @@ def tukey_caption(result: dict) -> str | None:
 
 
 def diagnostics(result: dict) -> None:
-    st.markdown("**가정 진단**")
     diag = result.get("diagnostics", {})
     d1, d2 = st.columns(2)
     levene, shapiro = diag.get("levene_p"), diag.get("shapiro_residual_p")
@@ -226,8 +225,7 @@ if bt:
         item = mission.get(key, {})
         effects = item.get("effects") or []
         done = item.get("status") == "complete" and effects
-        with col, st.container(border=True):
-            st.markdown(f"**{tag} · {title}**")
+        with col, panel(f"{tag} · {title}", icon="functions", tone="violet"):
             st.caption(method)
             if done:
                 with st.container(horizontal=True):
@@ -274,8 +272,7 @@ if bt:
             )
         )
         left, right = st.columns([3, 2], gap="medium")
-        with left, st.container(border=True):
-            st.markdown("**효과 검정**")
+        with left, panel("효과 검정", icon="functions", tone="violet"):
             effects_table(key, result["effects"])
             tukey = tukey_caption(result)
             if tukey:
@@ -297,7 +294,7 @@ if bt:
                         hide_index=True,
                         width="stretch",
                     )
-        with right, st.container(border=True):
+        with right, panel("가정 진단", icon="fact_check", tone="gray"):
             diagnostics(result)
         st.info(interpretation(key, result), icon=":material/lightbulb:")
         note = mismatch_caption(result)
@@ -311,18 +308,20 @@ if bt:
         if comp.get("interpretation"):
             st.caption(comp["interpretation"])
         left, right = st.columns([3, 2], gap="medium")
-        with left, st.container(border=True):
-            st.markdown("**효과 검정**")
+        with left, panel("효과 검정", icon="functions", tone="violet"):
             effects_table("strategies", comp["effects"])
             if comp.get("tukey_status"):
                 st.caption(f"사후 검정(Tukey HSD): {comp['tukey_status']}")
-        with right, st.container(border=True):
+        with right, panel("가정 진단", icon="fact_check", tone="gray"):
             diagnostics(comp)
 
     boot = bt.get("bootstrap", [])
     if boot:
-        with st.container(border=True):
-            st.markdown("**블록 부트스트랩 · 월간 수익률 차이의 95% 신뢰구간**")
+        with panel(
+            "블록 부트스트랩 · 월간 수익률 차이의 95% 신뢰구간",
+            icon="stacked_line_chart",
+            tone="violet",
+        ):
             st.caption(
                 "같은 연도 안에서 연속한 달을 묶어 다시 뽑아 자기상관을 보존합니다. "
                 "구간이 0을 포함하면 차이가 통계적으로 뚜렷하지 않다는 뜻입니다."
